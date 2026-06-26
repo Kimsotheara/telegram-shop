@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: telegram-shop
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/telegram_shop
+    username: postgres
+    password: 123456
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-test-query: SELECT 1
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    defer-datasource-initialization: true   # let Hibernate create tables before data.sql seeds them
+    properties:
+      hibernate.default_batch_fetch_size: 100
+
+  sql:
+    init:
+      mode: always   # runs src/main/resources/data.sql on startup (seed catalog)
+
+  servlet:
+    multipart:
+      # Uploaded product images are stored base64-encoded in the DB (products.image),
+      # so keep this modest — large images bloat rows and Telegram caps photos anyway.
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: 8091
+
+# ---- Telegram bot ----
+# Get the token from @BotFather. NEVER commit a real token — override with the
+# BOT_TOKEN env var (see docs/SETUP.md). Admin IDs gate future admin commands.
+bot:
+  enabled: true
+  mode: long-polling          # long-polling | webhook  (webhook-ready, not wired yet)
+  username: ${BOT_USERNAME:my_shop_bot}
+  token: ${BOT_TOKEN:PUT-YOUR-TOKEN-HERE}
+  admin-ids: ${BOT_ADMIN_IDS:}   # comma-separated Telegram user IDs
+  currency: "$"
+  shop-name: "Theara Shop"
+  page-size: 6                # products per page in inline keyboards
+  # webhook (only used when mode=webhook)
+  webhook:
+    url: ${BOT_WEBHOOK_URL:}
+    secret: ${BOT_WEBHOOK_SECRET:}
+
+logging:
+  level:
+    root: INFO
+    com.theara.shop: DEBUG
+    org.hibernate.SQL: WARN
+  pattern:
+    console: "%n%d{yyyy-MM-dd HH:mm:ss} | %highlight(%-5level) | %cyan(%-40logger{40}) | %msg%n"
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: alpha
+    tagsSorter: alpha

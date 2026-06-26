@@ -1,0 +1,12 @@
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+*.log
+.DS_Store
+
+# Secrets — never commit real bot tokens or local overrides
+application-local.yml
+application-local.properties
+.env
